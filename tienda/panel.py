@@ -1,7 +1,9 @@
 import csv
+from functools import wraps
 
 from django.contrib import messages
-from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,9 +19,16 @@ def es_administrador(usuario):
         usuario.is_superuser or usuario.groups.filter(name="administrador").exists()
     )
 
+def administrador_requerido(vista):
+    @wraps(vista)
+    def envoltura(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not es_administrador(request.user):
+            raise PermissionDenied
+        return vista(request, *args, **kwargs)
 
-administrador_requerido = user_passes_test(es_administrador)
-
+    return envoltura
 
 @administrador_requerido
 def panel(request):
