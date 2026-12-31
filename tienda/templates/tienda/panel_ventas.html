@@ -1,0 +1,63 @@
+{% extends "tienda/base.html" %}
+{% block titulo %}Ventas{% endblock %}
+{% block contenido %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Ventas</h1>
+    <a href="{% url 'tienda:panel_exportar_csv' %}" class="btn btn-success">Exportar CSV</a>
+  </div>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+      <select name="estado" class="form-select">
+        <option value="">Todos los estados</option>
+        {% for valor, etiqueta in estados %}
+          <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="forma_pago" class="form-select">
+        <option value="">Todas las formas de pago</option>
+        {% for valor, etiqueta in formas %}
+          <option value="{{ valor }}" {% if forma == valor %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="metodo_pago" class="form-select">
+        <option value="">Todos los métodos</option>
+        {% for valor, etiqueta in metodos %}
+          <option value="{{ valor }}" {% if metodo == valor %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-outline-primary w-100">Filtrar</button>
+    </div>
+  </form>
+
+  <table class="table">
+    <thead>
+      <tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Partidas</th><th>Forma</th><th>Método</th><th>Estado</th><th class="text-end">Total</th></tr>
+    </thead>
+    <tbody>
+      {% for venta in ventas %}
+        <tr>
+          <td>{{ venta.folio }}</td>
+          <td>{{ venta.fecha|date:"d/m/Y H:i" }}</td>
+          <td>{{ venta.cliente.username }}</td>
+          <td>{{ venta.partidas }}</td>
+          <td>{{ venta.get_forma_pago_display }}</td>
+          <td>{{ venta.metodo_pago }}</td>
+          <td>{{ venta.get_estado_display }}</td>
+          <td class="text-end">${{ venta.total }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8">No hay ventas con ese filtro.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th colspan="7" class="text-end">Total general</th><th class="text-end">${{ total_general }}</th></tr>
+    </tfoot>
+  </table>
+{% endblock %}

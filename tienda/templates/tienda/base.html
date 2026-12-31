@@ -11,6 +11,9 @@
     <div class="container">
       <a class="navbar-brand" href="{% url 'tienda:inicio' %}">Punto de venta</a>
       <div class="navbar-nav ms-auto">
+        {% if user.is_superuser or user.is_staff %}
+          <a class="nav-link" href="{% url 'tienda:panel' %}">Panel</a>
+        {% endif %}
         <a class="nav-link" href="{% url 'tienda:catalogo' %}">Catálogo</a>
         <a class="nav-link" href="{% url 'tienda:carrito' %}">Carrito</a>
         {% if user.is_authenticated %}

@@ -1,0 +1,53 @@
+{% extends "tienda/base.html" %}
+{% block titulo %}Panel{% endblock %}
+{% block contenido %}
+  <h1 class="mb-3">Panel del administrador</h1>
+  <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+    <div class="col"><div class="card"><div class="card-body">
+      <h6 class="text-muted">Ventas de hoy</h6>
+      <p class="display-6">{{ ventas_hoy }}</p>
+      <p class="mb-0">Total: ${{ total_hoy }}</p>
+    </div></div></div>
+    <div class="col"><div class="card"><div class="card-body">
+      <h6 class="text-muted">Conceptos activos</h6>
+      <p class="display-6">{{ conceptos_activos }}</p>
+      <a href="{% url 'tienda:panel_conceptos' %}">Administrar conceptos</a>
+    </div></div></div>
+    <div class="col"><div class="card"><div class="card-body">
+      <h6 class="text-muted">Ventas</h6>
+      <p class="display-6">{{ ultimas_ventas|length }}</p>
+      <a href="{% url 'tienda:panel_ventas' %}">Ver ventas</a> ·
+      <a href="{% url 'tienda:panel_exportar_csv' %}">Exportar CSV</a>
+    </div></div></div>
+  </div>
+
+  <h2 class="h5">Stock bajo (5 o menos)</h2>
+  {% if stock_bajo %}
+    <ul class="list-group mb-4">
+      {% for concepto in stock_bajo %}
+        <li class="list-group-item d-flex justify-content-between">
+          {{ concepto.nombre }} <span class="badge bg-warning text-dark">{{ concepto.stock }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted">Ningún producto con stock bajo.</p>
+  {% endif %}
+
+  <h2 class="h5">Últimas ventas</h2>
+  <table class="table">
+    <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th class="text-end">Total</th></tr></thead>
+    <tbody>
+      {% for venta in ultimas_ventas %}
+        <tr>
+          <td>{{ venta.folio }}</td>
+          <td>{{ venta.fecha|date:"d/m/Y H:i" }}</td>
+          <td>{{ venta.cliente.username }}</td>
+          <td class="text-end">${{ venta.total }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Todavía no hay ventas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

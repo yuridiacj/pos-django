@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views
+from . import views, panel
 
 app_name = "tienda"
 
@@ -26,4 +26,11 @@ urlpatterns = [
     path("carrito/quitar/<int:concepto_id>/", views.quitar_del_carrito, name="quitar_del_carrito"),
     path("confirmar/", views.confirmar, name="confirmar"),
     path("ticket/<str:folio>/", views.ticket, name="ticket"),
+    path("panel/", panel.panel, name="panel"),
+    path("panel/conceptos/", panel.conceptos, name="panel_conceptos"),
+    path("panel/conceptos/nuevo/", panel.concepto_crear, name="panel_concepto_crear"),
+    path("panel/conceptos/<int:concepto_id>/editar/", panel.concepto_editar, name="panel_concepto_editar"),
+    path("panel/conceptos/<int:concepto_id>/activar-desactivar/", panel.concepto_activar_desactivar, name="panel_concepto_activar_desactivar"),
+    path("panel/ventas/", panel.ventas, name="panel_ventas"),
+    path("panel/ventas/exportar-csv/", panel.exportar_ventas_csv, name="panel_exportar_csv"),
 ]

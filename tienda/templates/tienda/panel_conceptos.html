@@ -1,0 +1,47 @@
+{% extends "tienda/base.html" %}
+{% block titulo %}Conceptos{% endblock %}
+{% block contenido %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Conceptos</h1>
+    <a href="{% url 'tienda:panel_concepto_crear' %}" class="btn btn-primary">Nuevo concepto</a>
+  </div>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+      <input type="search" name="q" value="{{ busqueda }}" class="form-control" placeholder="Buscar concepto">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
+    </div>
+  </form>
+
+  <table class="table align-middle">
+    <thead>
+      <tr><th>Nombre</th><th>Tipo</th><th>Categoría</th><th>Unidad</th><th class="text-end">Precio</th><th>Stock</th><th>Activo</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for concepto in conceptos %}
+        <tr>
+          <td>{{ concepto.nombre }}</td>
+          <td>{{ concepto.get_tipo_display }}</td>
+          <td>{{ concepto.categoria.nombre }}</td>
+          <td>{{ concepto.unidad_medida.clave }} - {{ concepto.unidad_medida.nombre }}</td>
+          <td class="text-end">${{ concepto.precio }}</td>
+          <td>{% if concepto.es_producto %}{{ concepto.stock }}{% else %}-{% endif %}</td>
+          <td>{% if concepto.activo %}Sí{% else %}No{% endif %}</td>
+          <td class="text-end">
+            <a href="{% url 'tienda:panel_concepto_editar' concepto.id %}" class="btn btn-outline-secondary btn-sm">Editar</a>
+            <form method="post" action="{% url 'tienda:panel_concepto_activar_desactivar' concepto.id %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-warning btn-sm">
+                {% if concepto.activo %}Desactivar{% else %}Activar{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8">No hay conceptos.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
