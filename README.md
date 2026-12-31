@@ -78,11 +78,7 @@ tienda/
     crear_grupos.py       Grupos administrador y cliente
     cargar_datos_demo.py  Unidades SAT, categorías y conceptos demo
 
-Alcance y siguiente fase
-Es un proyecto de portafolio: no procesa pagos reales ni timbra CFDI. 
-La siguiente fase contempla indicadores de ventas en el sistema, dashboard en Power BI a partir del CSV exportado, cancelación de ventas con reposición de stock y una API REST con Django REST Framework.
-
 Autor
 Dulce Yuridia Cárdenas Jaramillo — Desarrolladora Backend Python.
-LinkedIn · GitHub
-undefined
+[LinkedIn](https://www.linkedin.com/in/yuridiacj) · [GitHub](https://github.com/yuridiacj)
+Alcance: Es un proyecto de portafolio: no procesa pagos reales ni timbra CFDI. 
