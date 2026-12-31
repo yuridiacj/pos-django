@@ -49,7 +49,7 @@
         <tr><th colspan="3" class="text-end">Total</th><th class="text-end">${{ total }}</th><th></th></tr>
       </tfoot>
     </table>
-    <p class="text-muted">Confirmar la compra y generar el ticket llega en la siguiente sesión.</p>
+    <a href="{% url 'tienda:confirmar' %}" class="btn btn-success">Confirmar compra</a>
   {% else %}
     <p>Tu carrito está vacío. <a href="{% url 'tienda:catalogo' %}">Ver el catálogo</a>.</p>
   {% endif %}

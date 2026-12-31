@@ -1,0 +1,34 @@
+{% extends "tienda/base.html" %}
+{% block titulo %}Ticket {{ venta.folio }}{% endblock %}
+{% block contenido %}
+  <div class="col-md-7 mx-auto border rounded p-4">
+    <h1 class="h4 text-center">Punto de venta</h1>
+    <p class="text-center mb-1">Ticket <strong>{{ venta.folio }}</strong></p>
+    <p class="text-center text-muted">{{ venta.fecha|date:"d/m/Y H:i" }} · {{ venta.cliente.username }}</p>
+    <hr>
+    <table class="table table-sm">
+      <thead>
+        <tr><th>Cant.</th><th>Concepto</th><th class="text-end">Precio</th><th class="text-end">Importe</th></tr>
+      </thead>
+      <tbody>
+        {% for detalle in venta.detalles.all %}
+          <tr>
+            <td>{{ detalle.cantidad }} {{ detalle.unidad_nombre }}</td>
+            <td>{{ detalle.nombre }}</td>
+            <td class="text-end">${{ detalle.precio_unitario }}</td>
+            <td class="text-end">${{ detalle.importe }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">${{ venta.subtotal }}</td></tr>
+        <tr><td colspan="3" class="text-end">IVA 16%</td><td class="text-end">${{ venta.iva }}</td></tr>
+        <tr><th colspan="3" class="text-end">Total</th><th class="text-end">${{ venta.total }}</th></tr>
+      </tfoot>
+    </table>
+    <p class="mb-1">Forma de pago: {{ venta.get_forma_pago_display }}</p>
+    <p class="mb-3">Método de pago: {{ venta.get_metodo_pago_display }}</p>
+    <button onclick="window.print()" class="btn btn-outline-primary">Imprimir</button>
+    <a href="{% url 'tienda:catalogo' %}" class="btn btn-primary">Seguir comprando</a>
+  </div>
+{% endblock %}

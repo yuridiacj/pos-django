@@ -24,4 +24,6 @@ urlpatterns = [
     path("carrito/agregar/<int:concepto_id>/", views.agregar_al_carrito, name="agregar_al_carrito"),
     path("carrito/actualizar/<int:concepto_id>/", views.actualizar_carrito, name="actualizar_carrito"),
     path("carrito/quitar/<int:concepto_id>/", views.quitar_del_carrito, name="quitar_del_carrito"),
+    path("confirmar/", views.confirmar, name="confirmar"),
+    path("ticket/<str:folio>/", views.ticket, name="ticket"),
 ]

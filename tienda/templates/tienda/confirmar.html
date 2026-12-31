@@ -1,0 +1,32 @@
+{% extends "tienda/base.html" %}
+{% block titulo %}Confirmar compra{% endblock %}
+{% block contenido %}
+  <h1 class="mb-3">Confirmar compra</h1>
+
+  <table class="table">
+    <thead>
+      <tr><th>Concepto</th><th>Cantidad</th><th class="text-end">Importe</th></tr>
+    </thead>
+    <tbody>
+      {% for partida in partidas %}
+        <tr>
+          <td>{{ partida.concepto.nombre }}</td>
+          <td>{{ partida.cantidad }} {{ partida.concepto.unidad_medida.nombre }}</td>
+          <td class="text-end">${{ partida.importe }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="2" class="text-end">Subtotal</td><td class="text-end">${{ subtotal }}</td></tr>
+      <tr><td colspan="2" class="text-end">IVA 16%</td><td class="text-end">${{ iva }}</td></tr>
+      <tr><th colspan="2" class="text-end">Total</th><th class="text-end">${{ total }}</th></tr>
+    </tfoot>
+  </table>
+
+  <form method="post" class="col-md-6">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-success">Confirmar y generar ticket</button>
+    <a href="{% url 'tienda:carrito' %}" class="btn btn-outline-secondary">Volver al carrito</a>
+  </form>
+{% endblock %}

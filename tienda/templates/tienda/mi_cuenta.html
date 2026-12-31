@@ -2,5 +2,26 @@
 {% block titulo %}Mi cuenta{% endblock %}
 {% block contenido %}
   <h1>Mi cuenta</h1>
-  <p>Hola, {{ user.username }}. Aquí verás tus compras cuando el carrito esté listo.</p>
+  <p>Hola, {{ user.username }}.</p>
+
+  <h2 class="h5 mt-4">Mis compras</h2>
+  {% if ventas %}
+    <table class="table">
+      <thead>
+        <tr><th>Folio</th><th>Fecha</th><th class="text-end">Total</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for venta in ventas %}
+          <tr>
+            <td>{{ venta.folio }}</td>
+            <td>{{ venta.fecha|date:"d/m/Y H:i" }}</td>
+            <td class="text-end">${{ venta.total }}</td>
+            <td class="text-end"><a href="{% url 'tienda:ticket' venta.folio %}">Ver ticket</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Todavía no tienes compras. <a href="{% url 'tienda:catalogo' %}">Ver el catálogo</a>.</p>
+  {% endif %}
 {% endblock %}
