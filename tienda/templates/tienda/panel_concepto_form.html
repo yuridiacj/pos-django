@@ -1,11 +1,96 @@
 {% extends "tienda/base.html" %}
-{% block titulo %}{{ titulo }}{% endblock %}
+{% block titulo %}{{ titulo }} · Panel{% endblock %}
 {% block contenido %}
-  <h1 class="mb-3">{{ titulo }}</h1>
-  <form method="post" class="col-md-7">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Guardar</button>
-    <a href="{% url 'tienda:panel_conceptos' %}" class="btn btn-outline-secondary">Cancelar</a>
-  </form>
+  <div class="page-header">
+    <a href="{% url 'tienda:panel_conceptos' %}" class="back-link mb-2 d-inline-flex">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Volver a conceptos</span>
+    </a>
+    <h1 class="page-title mt-2"><i class="fa-solid fa-pen-to-square me-2 text-pos" aria-hidden="true"></i>{{ titulo }}</h1>
+    <p class="page-subtitle">Completa la información del producto o servicio.</p>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-9 col-xl-8">
+      <div class="pos-card">
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger" role="alert">
+                {% for error in form.non_field_errors %}
+                  <div><i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="{{ form.tipo.id_for_label }}" class="form-label">Tipo</label>
+                {{ form.tipo }}
+                {% for error in form.tipo.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.categoria.id_for_label }}" class="form-label">Categoría</label>
+                {{ form.categoria }}
+                {% for error in form.categoria.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12">
+                <label for="{{ form.nombre.id_for_label }}" class="form-label">Nombre</label>
+                {{ form.nombre }}
+                {% for error in form.nombre.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12">
+                <label for="{{ form.descripcion.id_for_label }}" class="form-label">Descripción</label>
+                {{ form.descripcion }}
+                {% for error in form.descripcion.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                <label for="{{ form.unidad_medida.id_for_label }}" class="form-label">Unidad de medida</label>
+                {{ form.unidad_medida }}
+                {% for error in form.unidad_medida.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-3">
+                <label for="{{ form.precio.id_for_label }}" class="form-label">Precio</label>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  {{ form.precio }}
+                </div>
+                {% for error in form.precio.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-3">
+                <label for="{{ form.stock.id_for_label }}" class="form-label">Stock</label>
+                {{ form.stock }}
+                <div class="form-text">Solo aplica a productos. Para servicios usa 0.</div>
+                {% for error in form.stock.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12">
+                <div class="form-check mt-2">
+                  {{ form.activo }}
+                  <label class="form-check-label fw-semibold" for="{{ form.activo.id_for_label }}">Concepto activo</label>
+                  <div class="form-text">Si está inactivo, no aparecerá en el catálogo.</div>
+                </div>
+                {% for error in form.activo.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex flex-wrap gap-2">
+              <button type="submit" class="btn btn-primary btn-icon">
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span>Guardar</span>
+              </button>
+              <a href="{% url 'tienda:panel_conceptos' %}" class="btn btn-outline-secondary btn-icon">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Cancelar</span>
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 {% endblock %}

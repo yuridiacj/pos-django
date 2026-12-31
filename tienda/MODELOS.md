@@ -92,16 +92,16 @@ Cabecera de una venta realizada a un cliente.
 - `COMPLETADA = "completada"` (`"Completada"`)
 - `CANCELADA = "cancelada"` (`"Cancelada"`)
 
-`FormaPago` (`TextChoices`):
-- `EFECTIVO = "efectivo"` (`"Efectivo"`)
-- `TARJETA_DEBITO = "tarjeta_debito"` (`"Tarjeta débito"`)
-- `TARJETA_CREDITO = "tarjeta_credito"` (`"Tarjeta crédito"`)
-- `TRANSFERENCIA = "transferencia"` (`"Transferencia"`)
-- `POR_DEFINIR = "por_definir"` (`"Por definir"`)
+`FormaPago` (`TextChoices`, claves del catálogo SAT `c_FormaPago`; demo con las más comunes):
+- `EFECTIVO = "01"` (`"01 - Efectivo"`)
+- `TRANSFERENCIA = "03"` (`"03 - Transferencia electrónica de fondos"`)
+- `TARJETA_CREDITO = "04"` (`"04 - Tarjeta de crédito"`)
+- `TARJETA_DEBITO = "28"` (`"28 - Tarjeta de débito"`)
+- `POR_DEFINIR = "99"` (`"99 - Por definir"`)
 
-`MetodoPago` (`TextChoices`):
-- `CONTADO = "contado"` (`"Contado"`)
-- `CREDITO = "credito"` (`"Crédito"`)
+`MetodoPago` (`TextChoices`, claves del catálogo SAT `c_MetodoPago`):
+- `PUE = "PUE"` (`"PUE - Pago en una sola exhibición"`)
+- `PPD = "PPD"` (`"PPD - Pago en parcialidades o diferido"`)
 
 ### Campos
 
@@ -114,13 +114,14 @@ Cabecera de una venta realizada a un cliente.
 | `iva` | `DecimalField(max_digits=12, decimal_places=2)` | IVA de la venta. |
 | `total` | `DecimalField(max_digits=12, decimal_places=2)` | Total de la venta. |
 | `estado` | `CharField(max_length=20, choices=Estado.choices)` | Default `Estado.COMPLETADA`. |
-| `forma_pago` | `CharField(max_length=20, choices=FormaPago.choices)` | Default `FormaPago.EFECTIVO`. |
-| `metodo_pago` | `CharField(max_length=20, choices=MetodoPago.choices)` | Default `MetodoPago.CONTADO`. |
+| `forma_pago` | `CharField(max_length=2, choices=FormaPago.choices)` | Default `FormaPago.EFECTIVO` (`"01"`). |
+| `metodo_pago` | `CharField(max_length=3, choices=MetodoPago.choices)` | Default `MetodoPago.PUE`. |
 
 - **Meta:** `ordering = ["-fecha"]` (más recientes primero).
 - **Constraint:** `CheckConstraint` `forma_pago_segun_metodo_pago`:
-  - `(metodo_pago == "contado" AND forma_pago != "por_definir") OR (metodo_pago == "credito" AND forma_pago == "por_definir")`.
-  - `POR_DEFINIR` solo se permite cuando `metodo_pago == CREDITO`; con `CONTADO` está prohibido.
+  - `(metodo_pago == "PUE" AND forma_pago != "99") OR (metodo_pago == "PPD" AND forma_pago == "99")`.
+  - Con `PUE` (pago en una sola exhibición) debe indicarse una forma de pago real (no `99 - Por definir`).
+  - Con `PPD` (pago en parcialidades o diferido) la forma de pago debe ser `99 - Por definir`.
 - **`__str__`:** retorna `"Venta {folio}"`.
 - **Nota:** `subtotal`, `iva` y `total` se almacenan como valores persistidos; la consistencia entre ellos depende de la lógica que crea/actualiza la venta.
 

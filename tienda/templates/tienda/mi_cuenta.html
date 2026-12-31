@@ -1,27 +1,68 @@
 {% extends "tienda/base.html" %}
-{% block titulo %}Mi cuenta{% endblock %}
+{% block titulo %}Mi cuenta · Punto de venta{% endblock %}
 {% block contenido %}
-  <h1>Mi cuenta</h1>
-  <p>Hola, {{ user.username }}.</p>
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-user me-2 text-pos" aria-hidden="true"></i>Mi cuenta</h1>
+      <p class="page-subtitle">Hola, <span class="fw-semibold text-dark">{{ user.username }}</span>. Aquí puedes consultar tus compras.</p>
+    </div>
+    <a href="{% url 'tienda:catalogo' %}" class="btn btn-primary btn-icon">
+      <i class="fa-solid fa-tags" aria-hidden="true"></i><span>Ir al catálogo</span>
+    </a>
+  </div>
 
-  <h2 class="h5 mt-4">Mis compras</h2>
-  {% if ventas %}
-    <table class="table">
-      <thead>
-        <tr><th>Folio</th><th>Fecha</th><th class="text-end">Total</th><th></th></tr>
-      </thead>
-      <tbody>
-        {% for venta in ventas %}
-          <tr>
-            <td>{{ venta.folio }}</td>
-            <td>{{ venta.fecha|date:"d/m/Y H:i" }}</td>
-            <td class="text-end">${{ venta.total }}</td>
-            <td class="text-end"><a href="{% url 'tienda:ticket' venta.folio %}">Ver ticket</a></td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <p>Todavía no tienes compras. <a href="{% url 'tienda:catalogo' %}">Ver el catálogo</a>.</p>
-  {% endif %}
+  <div class="pos-card">
+    <div class="card-body">
+      <div class="d-flex align-items-center justify-content-between mb-3 gap-2 flex-wrap">
+        <h2 class="h5 fw-bold mb-0"><i class="fa-solid fa-receipt me-2 text-pos" aria-hidden="true"></i>Mis compras</h2>
+        <span class="badge badge-soft-secondary">{{ ventas|length }} registro{{ ventas|length|pluralize:"s" }}</span>
+      </div>
+
+      {% if ventas %}
+        <div class="table-wrap">
+          <table class="table table-hover align-middle responsive-table mb-0">
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th class="text-end">Total</th>
+                <th class="text-end">Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for venta in ventas %}
+                <tr>
+                  <td data-label="Folio" class="fw-semibold text-dark">{{ venta.folio }}</td>
+                  <td data-label="Fecha" class="text-muted">{{ venta.fecha|date:"d/m/Y H:i" }}</td>
+                  <td data-label="Estado">
+                    {% if venta.estado == "completada" %}
+                      <span class="badge badge-soft-success">{{ venta.get_estado_display }}</span>
+                    {% else %}
+                      <span class="badge badge-soft-danger">{{ venta.get_estado_display }}</span>
+                    {% endif %}
+                  </td>
+                  <td data-label="Total" class="text-end num fw-semibold">${{ venta.total }}</td>
+                  <td data-label="" class="text-end td-actions">
+                    <a href="{% url 'tienda:ticket' venta.folio %}" class="btn btn-outline-primary btn-sm btn-icon">
+                      <i class="fa-solid fa-receipt" aria-hidden="true"></i><span>Ver ticket</span>
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state py-4">
+          <div class="empty-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div>
+          <h3>Aún no tienes compras</h3>
+          <p>Cuando confirmes una compra, tu ticket aparecerá aquí.</p>
+          <a href="{% url 'tienda:catalogo' %}" class="btn btn-primary btn-icon">
+            <i class="fa-solid fa-tags" aria-hidden="true"></i><span>Explorar catálogo</span>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
 {% endblock %}

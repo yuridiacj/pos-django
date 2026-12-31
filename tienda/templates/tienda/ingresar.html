@@ -1,11 +1,55 @@
 {% extends "tienda/base.html" %}
-{% block titulo %}Ingresar{% endblock %}
+{% block titulo %}Ingresar · Punto de venta{% endblock %}
 {% block contenido %}
-  <h1 class="mb-3">Ingresar</h1>
-  <form method="post" class="col-md-6">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Entrar</button>
-  </form>
-  <p class="mt-3">¿No tienes cuenta? <a href="{% url 'tienda:registro' %}">Regístrate</a>.</p>
+  <div class="auth-wrap">
+    <div class="pos-card auth-card">
+      <div class="auth-header">
+        <div class="auth-icon"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i></div>
+        <h1>Ingresar</h1>
+        <p>Accede para confirmar compras y ver tus tickets.</p>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">
+            {% for error in form.non_field_errors %}
+              <div><i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="mb-3">
+          <label for="{{ form.username.id_for_label }}" class="form-label">Usuario</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+            <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}" class="form-control" value="{{ form.username.value|default:'' }}" autocomplete="username" autofocus required placeholder="Tu usuario">
+          </div>
+          {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.password.id_for_label }}" class="form-label">Contraseña</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+            <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}" class="form-control" autocomplete="current-password" required placeholder="Tu contraseña">
+          </div>
+          {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary btn-lg btn-icon justify-content-center">
+            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span>Entrar</span>
+          </button>
+        </div>
+      </form>
+
+      <p class="text-center mt-4 mb-0 text-muted">
+        ¿No tienes cuenta?
+        <a href="{% url 'tienda:registro' %}" class="fw-semibold">Regístrate</a>
+      </p>
+    </div>
+  </div>
 {% endblock %}

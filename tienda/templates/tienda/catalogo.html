@@ -1,68 +1,116 @@
 {% extends "tienda/base.html" %}
-{% block titulo %}Catálogo{% endblock %}
+{% block titulo %}Catálogo · Punto de venta{% endblock %}
 {% block contenido %}
-  <h1 class="mb-3">Catálogo</h1>
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-tags me-2 text-pos" aria-hidden="true"></i>Catálogo</h1>
+      <p class="page-subtitle">Productos y servicios disponibles para venta.</p>
+    </div>
+    <a href="{% url 'tienda:carrito' %}" class="btn btn-outline-primary btn-icon">
+      <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i><span>Ver carrito</span>
+      {% if carrito_cantidad %}<span class="cart-badge">{{ carrito_cantidad }}</span>{% endif %}
+    </a>
+  </div>
 
-  <form method="get" class="row g-2 mb-4">
-    <div class="col-md-5">
-      <input type="search" name="q" value="{{ busqueda }}" class="form-control" placeholder="Buscar concepto">
-    </div>
-    <div class="col-md-3">
-      <select name="categoria" class="form-select">
-        <option value="">Todas las categorías</option>
-        {% for categoria in categorias %}
-          <option value="{{ categoria.id }}" {% if categoria_id == categoria.id|stringformat:"s" %}selected{% endif %}>
-            {{ categoria.nombre }}
-          </option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="col-md-2">
-      <select name="tipo" class="form-select">
-        <option value="">Productos y servicios</option>
-        <option value="producto" {% if tipo == "producto" %}selected{% endif %}>Productos</option>
-        <option value="servicio" {% if tipo == "servicio" %}selected{% endif %}>Servicios</option>
-      </select>
-    </div>
-    <div class="col-md-2">
-      <button type="submit" class="btn btn-outline-primary w-100">Filtrar</button>
-    </div>
-  </form>
+  <div class="pos-card filter-card">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-5">
+        <label for="q" class="form-label">Buscar</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+          <input type="search" id="q" name="q" value="{{ busqueda }}" class="form-control" placeholder="Nombre o descripción">
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="categoria" class="form-label">Categoría</label>
+        <select name="categoria" id="categoria" class="form-select">
+          <option value="">Todas las categorías</option>
+          {% for categoria in categorias %}
+            <option value="{{ categoria.id }}" {% if categoria_id == categoria.id|stringformat:"s" %}selected{% endif %}>
+              {{ categoria.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="tipo" class="form-label">Tipo</label>
+        <select name="tipo" id="tipo" class="form-select">
+          <option value="">Todos</option>
+          <option value="producto" {% if tipo == "producto" %}selected{% endif %}>Productos</option>
+          <option value="servicio" {% if tipo == "servicio" %}selected{% endif %}>Servicios</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary btn-icon justify-content-center">
+          <i class="fa-solid fa-filter" aria-hidden="true"></i><span>Filtrar</span>
+        </button>
+      </div>
+    </form>
+  </div>
 
-  <div class="row row-cols-1 row-cols-md-3 g-3">
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 g-md-4">
     {% for concepto in conceptos %}
       <div class="col">
-        <div class="card h-100">
+        <article class="pos-card catalog-card card-hover">
           <div class="card-body">
-            <span class="badge {% if concepto.es_producto %}bg-primary{% else %}bg-success{% endif %}">
-              {{ concepto.get_tipo_display }}
-            </span>
-            <h5 class="card-title mt-2">{{ concepto.nombre }}</h5>
-            <p class="card-text text-muted">{{ concepto.categoria.nombre }}</p>
-            <p class="card-text">
-              <strong>${{ concepto.precio }}</strong> / {{ concepto.unidad_medida.nombre }}
-              <small class="text-muted">({{ concepto.unidad_medida.clave }})</small>
-            </p>
-            {% if concepto.es_producto %}
-              <p class="card-text">Existencia: {{ concepto.stock }}</p>
-            {% endif %}
+            <div class="catalog-top">
+              <div>
+                <p class="catalog-cat"><i class="fa-solid fa-folder-open me-1" aria-hidden="true"></i>{{ concepto.categoria.nombre }}</p>
+                <h2 class="catalog-name">{{ concepto.nombre }}</h2>
+              </div>
+              {% if concepto.es_producto %}
+                <span class="badge badge-soft-primary"><i class="fa-solid fa-box me-1" aria-hidden="true"></i>Producto</span>
+              {% else %}
+                <span class="badge badge-soft-success"><i class="fa-solid fa-screwdriver-wrench me-1" aria-hidden="true"></i>Servicio</span>
+              {% endif %}
+            </div>
 
-            <form method="post" action="{% url 'tienda:agregar_al_carrito' concepto.id %}" class="d-flex gap-2">
-              {% csrf_token %}
-              <input type="number" name="cantidad" value="1" min="1"
-                     {% if concepto.es_producto %}max="{{ concepto.stock }}"{% endif %}
-                     class="form-control" style="max-width: 90px">
-              <button type="submit" class="btn btn-primary"
-                      {% if concepto.es_producto and concepto.stock == 0 %}disabled{% endif %}>
-                Agregar
-              </button>
-            </form>
-            
+            <div class="catalog-price">
+              ${{ concepto.precio }}
+              <small>/ {{ concepto.unidad_medida.nombre }}</small>
+            </div>
+
+            <div class="catalog-stock">
+              {% if concepto.es_producto %}
+                {% if concepto.stock == 0 %}
+                  <span class="stock-pill stock-out"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>Sin existencia</span>
+                {% elif concepto.stock <= 5 %}
+                  <span class="stock-pill stock-low"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Quedan {{ concepto.stock }}</span>
+                {% else %}
+                  <span class="stock-pill stock-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Existencia: {{ concepto.stock }}</span>
+                {% endif %}
+              {% else %}
+                <span class="stock-pill stock-service"><i class="fa-solid fa-infinity" aria-hidden="true"></i>Disponible bajo pedido</span>
+              {% endif %}
+            </div>
+
+            <div class="catalog-actions">
+              <form method="post" action="{% url 'tienda:agregar_al_carrito' concepto.id %}" class="d-flex gap-2 align-items-center">
+                {% csrf_token %}
+                <label for="cantidad-{{ concepto.id }}" class="visually-hidden">Cantidad para {{ concepto.nombre }}</label>
+                <input type="number" id="cantidad-{{ concepto.id }}" name="cantidad" value="1" min="1"
+                       {% if concepto.es_producto %}max="{{ concepto.stock }}"{% endif %}
+                       class="form-control qty-input" inputmode="numeric">
+                <button type="submit" class="btn btn-primary btn-icon flex-grow-1 justify-content-center"
+                        {% if concepto.es_producto and concepto.stock == 0 %}disabled{% endif %}>
+                  <i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>Agregar</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </article>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="pos-card">
+          <div class="empty-state">
+            <div class="empty-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
+            <h3>Sin resultados</h3>
+            <p>No hay conceptos que coincidan con el filtro aplicado.</p>
+            <a href="{% url 'tienda:catalogo' %}" class="btn btn-outline-primary">Limpiar filtros</a>
           </div>
         </div>
       </div>
-    {% empty %}
-      <p>No hay conceptos que coincidan con el filtro.</p>
     {% endfor %}
   </div>
 {% endblock %}

@@ -1,47 +1,117 @@
 {% extends "tienda/base.html" %}
-{% block titulo %}Conceptos{% endblock %}
+{% block titulo %}Conceptos · Panel{% endblock %}
 {% block contenido %}
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Conceptos</h1>
-    <a href="{% url 'tienda:panel_concepto_crear' %}" class="btn btn-primary">Nuevo concepto</a>
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <a href="{% url 'tienda:panel' %}" class="back-link mb-2 d-inline-flex"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Panel</span></a>
+      <h1 class="page-title mt-2"><i class="fa-solid fa-boxes-stacked me-2 text-pos" aria-hidden="true"></i>Conceptos</h1>
+      <p class="page-subtitle">Administra productos y servicios del catálogo.</p>
+    </div>
+    <a href="{% url 'tienda:panel_concepto_crear' %}" class="btn btn-primary btn-icon">
+      <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Nuevo concepto</span>
+    </a>
   </div>
 
-  <form method="get" class="row g-2 mb-3">
-    <div class="col-md-6">
-      <input type="search" name="q" value="{{ busqueda }}" class="form-control" placeholder="Buscar concepto">
-    </div>
-    <div class="col-md-2">
-      <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
-    </div>
-  </form>
+  <div class="pos-card filter-card">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-8">
+        <label for="q" class="form-label">Buscar concepto</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+          <input type="search" id="q" name="q" value="{{ busqueda }}" class="form-control" placeholder="Nombre o descripción">
+        </div>
+      </div>
+      <div class="col-12 col-md-4 d-grid">
+        <button type="submit" class="btn btn-outline-primary btn-icon justify-content-center">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Buscar</span>
+        </button>
+      </div>
+    </form>
+  </div>
 
-  <table class="table align-middle">
-    <thead>
-      <tr><th>Nombre</th><th>Tipo</th><th>Categoría</th><th>Unidad</th><th class="text-end">Precio</th><th>Stock</th><th>Activo</th><th></th></tr>
-    </thead>
-    <tbody>
-      {% for concepto in conceptos %}
-        <tr>
-          <td>{{ concepto.nombre }}</td>
-          <td>{{ concepto.get_tipo_display }}</td>
-          <td>{{ concepto.categoria.nombre }}</td>
-          <td>{{ concepto.unidad_medida.clave }} - {{ concepto.unidad_medida.nombre }}</td>
-          <td class="text-end">${{ concepto.precio }}</td>
-          <td>{% if concepto.es_producto %}{{ concepto.stock }}{% else %}-{% endif %}</td>
-          <td>{% if concepto.activo %}Sí{% else %}No{% endif %}</td>
-          <td class="text-end">
-            <a href="{% url 'tienda:panel_concepto_editar' concepto.id %}" class="btn btn-outline-secondary btn-sm">Editar</a>
-            <form method="post" action="{% url 'tienda:panel_concepto_activar_desactivar' concepto.id %}" class="d-inline">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-warning btn-sm">
-                {% if concepto.activo %}Desactivar{% else %}Activar{% endif %}
-              </button>
-            </form>
-          </td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="8">No hay conceptos.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="pos-card">
+    <div class="card-body p-0 p-md-3">
+      <div class="table-wrap">
+        <table class="table table-hover align-middle responsive-table mb-0">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Tipo</th>
+              <th>Categoría</th>
+              <th>Unidad</th>
+              <th class="text-end">Precio</th>
+              <th class="text-end">Stock</th>
+              <th>Estado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for concepto in conceptos %}
+              <tr>
+                <td data-label="Nombre" class="fw-semibold text-dark">{{ concepto.nombre }}</td>
+                <td data-label="Tipo">
+                  {% if concepto.es_producto %}
+                    <span class="badge badge-soft-primary">Producto</span>
+                  {% else %}
+                    <span class="badge badge-soft-success">Servicio</span>
+                  {% endif %}
+                </td>
+                <td data-label="Categoría">{{ concepto.categoria.nombre }}</td>
+                <td data-label="Unidad"><span class="text-muted">{{ concepto.unidad_medida.clave }}</span> · {{ concepto.unidad_medida.nombre }}</td>
+                <td data-label="Precio" class="text-end num">${{ concepto.precio }}</td>
+                <td data-label="Stock" class="text-end num">
+                  {% if concepto.es_producto %}
+                    {% if concepto.stock == 0 %}
+                      <span class="text-danger fw-semibold">{{ concepto.stock }}</span>
+                    {% elif concepto.stock <= 5 %}
+                      <span class="text-warning fw-semibold">{{ concepto.stock }}</span>
+                    {% else %}
+                      {{ concepto.stock }}
+                    {% endif %}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td data-label="Estado">
+                  {% if concepto.activo %}
+                    <span class="badge badge-soft-success"><i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>Activo</span>
+                  {% else %}
+                    <span class="badge badge-soft-secondary"><i class="fa-solid fa-circle-pause me-1" aria-hidden="true"></i>Inactivo</span>
+                  {% endif %}
+                </td>
+                <td data-label="" class="text-end td-actions">
+                  <div class="d-inline-flex gap-2 flex-wrap justify-content-end">
+                    <a href="{% url 'tienda:panel_concepto_editar' concepto.id %}" class="btn btn-outline-primary btn-sm btn-icon">
+                      <i class="fa-solid fa-pen" aria-hidden="true"></i><span>Editar</span>
+                    </a>
+                    <form method="post" action="{% url 'tienda:panel_concepto_activar_desactivar' concepto.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline-secondary btn-sm btn-icon">
+                        {% if concepto.activo %}
+                          <i class="fa-solid fa-toggle-off" aria-hidden="true"></i><span>Desactivar</span>
+                        {% else %}
+                          <i class="fa-solid fa-toggle-on" aria-hidden="true"></i><span>Activar</span>
+                        {% endif %}
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="8">
+                  <div class="empty-state py-4">
+                    <div class="empty-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></div>
+                    <h3>No hay conceptos</h3>
+                    <p>Crea el primer producto o servicio para empezar a vender.</p>
+                    <a href="{% url 'tienda:panel_concepto_crear' %}" class="btn btn-primary btn-icon"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Nuevo concepto</span></a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 {% endblock %}

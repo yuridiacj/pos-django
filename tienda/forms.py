@@ -2,9 +2,30 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Venta, Concepto
+from .models import Concepto, Venta
+
 
 User = get_user_model()
+
+
+def _bootstrapify(form):
+    """Aplica clases Bootstrap a los widgets del formulario."""
+    for name, field in form.fields.items():
+        widget = field.widget
+        existing = widget.attrs.get("class", "")
+        if isinstance(widget, forms.CheckboxInput):
+            classes = "form-check-input"
+        elif isinstance(widget, (forms.Select, forms.SelectMultiple)):
+            classes = "form-select"
+        else:
+            classes = "form-control"
+        widget.attrs["class"] = (existing + " " + classes).strip()
+        if not widget.attrs.get("placeholder") and field.label:
+            # No poner placeholder en selects/checkboxes/passwords
+            if not isinstance(widget, (forms.Select, forms.SelectMultiple, forms.CheckboxInput)):
+                if "password" not in name:
+                    widget.attrs.setdefault("placeholder", field.label)
+    return form
 
 
 class RegistroClienteForm(UserCreationForm):
@@ -14,6 +35,11 @@ class RegistroClienteForm(UserCreationForm):
         model = User
         fields = ["username", "email", "password1", "password2"]
         labels = {"username": "Usuario"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _bootstrapify(self)
+
 
 class ConfirmarCompraForm(forms.Form):
     forma_pago = forms.ChoiceField(
@@ -27,17 +53,21 @@ class ConfirmarCompraForm(forms.Form):
         initial=Venta.MetodoPago.PUE,
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _bootstrapify(self)
+
     def clean(self):
         datos = super().clean()
         forma = datos.get("forma_pago")
         metodo = datos.get("metodo_pago")
         if metodo == Venta.MetodoPago.PPD and forma != Venta.FormaPago.POR_DEFINIR:
             raise forms.ValidationError(
-                "Con método PPD la forma de pago debe ser 99 - Por definir."
+                "Con método de pago a crédito la forma de pago debe ser 'Por definir'."
             )
         if metodo == Venta.MetodoPago.PUE and forma == Venta.FormaPago.POR_DEFINIR:
             raise forms.ValidationError(
-                "Con método PUE debes elegir la forma de pago real."
+                "Con método de pago de contado debes elegir una forma de pago real (no 'Por definir')."
             )
         return datos
 
@@ -60,6 +90,15 @@ class ConceptoForm(forms.ModelForm):
             "unidad_medida": "Unidad de medida",
             "descripcion": "Descripción",
         }
+        widgets = {
+            "descripcion": forms.Textarea(attrs={"rows": 3}),
+            "precio": forms.NumberInput(attrs={"min": "0.01", "step": "0.01"}),
+            "stock": forms.NumberInput(attrs={"min": "0", "step": "1"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _bootstrapify(self)
 
     def clean(self):
         datos = super().clean()

@@ -1,63 +1,108 @@
 {% extends "tienda/base.html" %}
-{% block titulo %}Ventas{% endblock %}
+{% block titulo %}Ventas · Panel{% endblock %}
 {% block contenido %}
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Ventas</h1>
-    <a href="{% url 'tienda:panel_exportar_csv' %}" class="btn btn-success">Exportar CSV</a>
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <a href="{% url 'tienda:panel' %}" class="back-link mb-2 d-inline-flex"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Panel</span></a>
+      <h1 class="page-title mt-2"><i class="fa-solid fa-receipt me-2 text-pos" aria-hidden="true"></i>Ventas</h1>
+      <p class="page-subtitle">Consulta y exporta el historial de ventas.</p>
+    </div>
+    <a href="{% url 'tienda:panel_exportar_csv' %}" class="btn btn-success btn-icon">
+      <i class="fa-solid fa-file-csv" aria-hidden="true"></i><span>Exportar CSV</span>
+    </a>
   </div>
 
-  <form method="get" class="row g-2 mb-3">
-    <div class="col-md-3">
-      <select name="estado" class="form-select">
-        <option value="">Todos los estados</option>
-        {% for valor, etiqueta in estados %}
-          <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="col-md-3">
-      <select name="forma_pago" class="form-select">
-        <option value="">Todas las formas de pago</option>
-        {% for valor, etiqueta in formas %}
-          <option value="{{ valor }}" {% if forma == valor %}selected{% endif %}>{{ etiqueta }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="col-md-3">
-      <select name="metodo_pago" class="form-select">
-        <option value="">Todos los métodos</option>
-        {% for valor, etiqueta in metodos %}
-          <option value="{{ valor }}" {% if metodo == valor %}selected{% endif %}>{{ etiqueta }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="col-md-2">
-      <button type="submit" class="btn btn-outline-primary w-100">Filtrar</button>
-    </div>
-  </form>
+  <div class="pos-card filter-card">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="estado" class="form-label">Estado</label>
+        <select name="estado" id="estado" class="form-select">
+          <option value="">Todos los estados</option>
+          {% for valor, etiqueta in estados %}
+            <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="forma_pago" class="form-label">Forma de pago</label>
+        <select name="forma_pago" id="forma_pago" class="form-select">
+          <option value="">Todas las formas</option>
+          {% for valor, etiqueta in formas %}
+            <option value="{{ valor }}" {% if forma == valor %}selected{% endif %}>{{ etiqueta }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="metodo_pago" class="form-label">Método de pago</label>
+        <select name="metodo_pago" id="metodo_pago" class="form-select">
+          <option value="">Todos los métodos</option>
+          {% for valor, etiqueta in metodos %}
+            <option value="{{ valor }}" {% if metodo == valor %}selected{% endif %}>{{ etiqueta }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary btn-icon justify-content-center">
+          <i class="fa-solid fa-filter" aria-hidden="true"></i><span>Filtrar</span>
+        </button>
+      </div>
+    </form>
+  </div>
 
-  <table class="table">
-    <thead>
-      <tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Partidas</th><th>Forma</th><th>Método</th><th>Estado</th><th class="text-end">Total</th></tr>
-    </thead>
-    <tbody>
-      {% for venta in ventas %}
-        <tr>
-          <td>{{ venta.folio }}</td>
-          <td>{{ venta.fecha|date:"d/m/Y H:i" }}</td>
-          <td>{{ venta.cliente.username }}</td>
-          <td>{{ venta.partidas }}</td>
-          <td>{{ venta.get_forma_pago_display }}</td>
-          <td>{{ venta.metodo_pago }}</td>
-          <td>{{ venta.get_estado_display }}</td>
-          <td class="text-end">${{ venta.total }}</td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="8">No hay ventas con ese filtro.</td></tr>
-      {% endfor %}
-    </tbody>
-    <tfoot>
-      <tr><th colspan="7" class="text-end">Total general</th><th class="text-end">${{ total_general }}</th></tr>
-    </tfoot>
-  </table>
+  <div class="pos-card">
+    <div class="card-body p-0 p-md-3">
+      <div class="table-wrap">
+        <table class="table table-hover align-middle responsive-table mb-0">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th class="text-end">Partidas</th>
+              <th>Forma de pago</th>
+              <th>Método</th>
+              <th>Estado</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for venta in ventas %}
+              <tr>
+                <td data-label="Folio" class="fw-semibold text-dark">{{ venta.folio }}</td>
+                <td data-label="Fecha" class="text-muted">{{ venta.fecha|date:"d/m/Y H:i" }}</td>
+                <td data-label="Cliente">{{ venta.cliente.username }}</td>
+                <td data-label="Partidas" class="text-end num">{{ venta.partidas }}</td>
+                <td data-label="Forma de pago">{{ venta.get_forma_pago_display }}</td>
+                <td data-label="Método">{{ venta.get_metodo_pago_display }}</td>
+                <td data-label="Estado">
+                  {% if venta.estado == "completada" %}
+                    <span class="badge badge-soft-success">{{ venta.get_estado_display }}</span>
+                  {% else %}
+                    <span class="badge badge-soft-danger">{{ venta.get_estado_display }}</span>
+                  {% endif %}
+                </td>
+                <td data-label="Total" class="text-end num fw-semibold">${{ venta.total }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="8">
+                  <div class="empty-state py-4">
+                    <div class="empty-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div>
+                    <h3>No hay ventas</h3>
+                    <p>No se encontraron ventas con los filtros seleccionados.</p>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colspan="7" class="text-end">Total general</th>
+              <th class="text-end num fs-6 text-pos">${{ total_general }}</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
 {% endblock %}

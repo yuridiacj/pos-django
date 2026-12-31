@@ -1,5 +1,56 @@
 {% extends "tienda/base.html" %}
+{% block titulo %}Inicio · Punto de venta{% endblock %}
 {% block contenido %}
-  <h1>Punto de venta</h1>
-  <p>Productos y servicios en un solo catálogo. El catálogo llega en la siguiente sesión.</p>
+  <section class="hero mb-4 mb-md-5">
+    <div class="hero-badge">
+      <i class="fa-solid fa-store" aria-hidden="true"></i>
+      <span>Punto de venta para productos y servicios</span>
+    </div>
+    <h1>Vende más rápido,<br class="d-none d-md-inline"> controla mejor tu operación.</h1>
+    <p>Consulta el catálogo, arma el carrito y cobra en un solo flujo. Funciona para productos con stock y servicios sin inventario.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'tienda:catalogo' %}" class="btn btn-light btn-lg btn-icon">
+        <i class="fa-solid fa-tags" aria-hidden="true"></i><span>Ver catálogo</span>
+      </a>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'tienda:ingresar' %}" class="btn btn-outline-light btn-lg btn-icon">
+          <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span>Ingresar</span>
+        </a>
+      {% else %}
+        <a href="{% url 'tienda:mi_cuenta' %}" class="btn btn-outline-light btn-lg btn-icon">
+          <i class="fa-solid fa-receipt" aria-hidden="true"></i><span>Mis compras</span>
+        </a>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="row g-3 g-md-4">
+    <div class="col-md-4">
+      <div class="pos-card card-hover h-100">
+        <div class="card-body feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></div>
+          <h3>Catálogo unificado</h3>
+          <p>Productos y servicios en un mismo lugar, con precio, unidad y disponibilidad visibles.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="pos-card card-hover h-100">
+        <div class="card-body feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i></div>
+          <h3>Cobro ágil</h3>
+          <p>Arma el carrito, elige forma y método de pago, y confirma la venta en segundos.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="pos-card card-hover h-100">
+        <div class="card-body feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div>
+          <h3>Ticket al instante</h3>
+          <p>Genera el comprobante de compra con el detalle de partidas, totales e impuestos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 {% endblock %}

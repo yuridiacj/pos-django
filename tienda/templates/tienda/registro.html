@@ -1,10 +1,62 @@
 {% extends "tienda/base.html" %}
-{% block titulo %}Registro{% endblock %}
+{% block titulo %}Crear cuenta · Punto de venta{% endblock %}
 {% block contenido %}
-  <h1 class="mb-3">Crear cuenta</h1>
-  <form method="post" class="col-md-6">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Registrarme</button>
-  </form>
+  <div class="auth-wrap" style="max-width: 560px;">
+    <div class="pos-card auth-card">
+      <div class="auth-header">
+        <div class="auth-icon"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></div>
+        <h1>Crear cuenta</h1>
+        <p>Regístrate para comprar y consultar tus tickets.</p>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="mb-3">
+          <label for="{{ form.username.id_for_label }}" class="form-label">Usuario</label>
+          {{ form.username }}
+          {% if form.username.help_text %}<div class="form-text">{{ form.username.help_text|safe }}</div>{% endif %}
+          {% for error in form.username.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.email.id_for_label }}" class="form-label">Correo electrónico</label>
+          {{ form.email }}
+          {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.password1.id_for_label }}" class="form-label">Contraseña</label>
+          {{ form.password1 }}
+          {% if form.password1.help_text %}<div class="form-text">{{ form.password1.help_text|safe }}</div>{% endif %}
+          {% for error in form.password1.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.password2.id_for_label }}" class="form-label">Confirmar contraseña</label>
+          {{ form.password2 }}
+          {% if form.password2.help_text %}<div class="form-text">{{ form.password2.help_text|safe }}</div>{% endif %}
+          {% for error in form.password2.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary btn-lg btn-icon justify-content-center">
+            <i class="fa-solid fa-user-check" aria-hidden="true"></i><span>Crear mi cuenta</span>
+          </button>
+        </div>
+      </form>
+
+      <p class="text-center mt-4 mb-0 text-muted">
+        ¿Ya tienes cuenta?
+        <a href="{% url 'tienda:ingresar' %}" class="fw-semibold">Ingresa</a>
+      </p>
+    </div>
+  </div>
 {% endblock %}

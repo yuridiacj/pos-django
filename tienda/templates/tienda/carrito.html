@@ -1,56 +1,118 @@
 {% extends "tienda/base.html" %}
-{% block titulo %}Carrito{% endblock %}
+{% block titulo %}Carrito · Punto de venta{% endblock %}
 {% block contenido %}
-  <h1 class="mb-3">Carrito</h1>
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-cart-shopping me-2 text-pos" aria-hidden="true"></i>Carrito</h1>
+      <p class="page-subtitle">Revisa las partidas antes de confirmar la compra.</p>
+    </div>
+    <a href="{% url 'tienda:catalogo' %}" class="back-link">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Seguir comprando</span>
+    </a>
+  </div>
 
   {% if partidas %}
-    <table class="table align-middle">
-      <thead>
-        <tr>
-          <th>Concepto</th>
-          <th>Precio</th>
-          <th>Cantidad</th>
-          <th class="text-end">Importe</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for partida in partidas %}
-          <tr>
-            <td>
-              {{ partida.concepto.nombre }}
-              <small class="text-muted d-block">
-                {{ partida.concepto.get_tipo_display }} · {{ partida.concepto.unidad_medida.nombre }}
-              </small>
-            </td>
-            <td>${{ partida.concepto.precio }}</td>
-            <td>
-              <form method="post" action="{% url 'tienda:actualizar_carrito' partida.concepto.id %}" class="d-flex gap-2">
-                {% csrf_token %}
-                <input type="number" name="cantidad" value="{{ partida.cantidad }}" min="0"
-                       {% if partida.concepto.es_producto %}max="{{ partida.concepto.stock }}"{% endif %}
-                       class="form-control" style="max-width: 90px">
-                <button type="submit" class="btn btn-outline-secondary btn-sm">Actualizar</button>
-              </form>
-            </td>
-            <td class="text-end">${{ partida.importe }}</td>
-            <td class="text-end">
-              <form method="post" action="{% url 'tienda:quitar_del_carrito' partida.concepto.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-danger btn-sm">Quitar</button>
-              </form>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-      <tfoot>
-        <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">${{ subtotal }}</td><td></td></tr>
-        <tr><td colspan="3" class="text-end">IVA 16%</td><td class="text-end">${{ iva }}</td><td></td></tr>
-        <tr><th colspan="3" class="text-end">Total</th><th class="text-end">${{ total }}</th><th></th></tr>
-      </tfoot>
-    </table>
-    <a href="{% url 'tienda:confirmar' %}" class="btn btn-success">Confirmar compra</a>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="pos-card">
+          <div class="card-body p-0 p-md-3">
+            <div class="table-wrap">
+              <table class="table table-hover align-middle responsive-table mb-0">
+                <thead>
+                  <tr>
+                    <th>Concepto</th>
+                    <th>Precio</th>
+                    <th style="min-width: 190px;">Cantidad</th>
+                    <th class="text-end">Importe</th>
+                    <th class="text-end">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for partida in partidas %}
+                    <tr>
+                      <td data-label="Concepto">
+                        <div>
+                          <div class="fw-semibold text-dark">{{ partida.concepto.nombre }}</div>
+                          <div class="small text-muted">
+                            {% if partida.concepto.es_producto %}
+                              <i class="fa-solid fa-box me-1" aria-hidden="true"></i>Producto
+                            {% else %}
+                              <i class="fa-solid fa-screwdriver-wrench me-1" aria-hidden="true"></i>Servicio
+                            {% endif %}
+                            · {{ partida.concepto.unidad_medida.nombre }}
+                          </div>
+                        </div>
+                      </td>
+                      <td data-label="Precio" class="num">${{ partida.concepto.precio }}</td>
+                      <td data-label="Cantidad">
+                        <form method="post" action="{% url 'tienda:actualizar_carrito' partida.concepto.id %}" class="d-flex gap-2 align-items-center justify-content-end justify-content-md-start">
+                          {% csrf_token %}
+                          <label for="qty-{{ partida.concepto.id }}" class="visually-hidden">Cantidad de {{ partida.concepto.nombre }}</label>
+                          <input type="number" id="qty-{{ partida.concepto.id }}" name="cantidad" value="{{ partida.cantidad }}" min="0"
+                                 {% if partida.concepto.es_producto %}max="{{ partida.concepto.stock }}"{% endif %}
+                                 class="form-control qty-input" inputmode="numeric">
+                          <button type="submit" class="btn btn-outline-primary btn-sm btn-icon" aria-label="Actualizar {{ partida.concepto.nombre }}">
+                            <i class="fa-solid fa-rotate" aria-hidden="true"></i><span class="d-none d-sm-inline">Actualizar</span>
+                          </button>
+                        </form>
+                      </td>
+                      <td data-label="Importe" class="text-end num fw-semibold">${{ partida.importe }}</td>
+                      <td data-label="" class="text-end td-actions">
+                        <form method="post" action="{% url 'tienda:quitar_del_carrito' partida.concepto.id %}" class="d-inline">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" aria-label="Quitar {{ partida.concepto.nombre }}">
+                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i><span class="d-none d-sm-inline">Quitar</span>
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="small text-muted mt-2 mb-0"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>Para quitar una partida también puedes poner cantidad 0 y actualizar.</p>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="pos-card summary-card">
+          <div class="card-body">
+            <h2 class="h5 fw-bold mb-3"><i class="fa-solid fa-calculator me-2 text-pos" aria-hidden="true"></i>Resumen</h2>
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span class="amount">${{ subtotal }}</span>
+            </div>
+            <div class="summary-row">
+              <span>IVA (16%)</span>
+              <span class="amount">${{ iva }}</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span class="amount">${{ total }}</span>
+            </div>
+            <div class="d-grid gap-2 mt-4">
+              <a href="{% url 'tienda:confirmar' %}" class="btn btn-success btn-lg btn-icon justify-content-center">
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Confirmar compra</span>
+              </a>
+              <a href="{% url 'tienda:catalogo' %}" class="btn btn-outline-primary btn-icon justify-content-center">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Seguir comprando</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   {% else %}
-    <p>Tu carrito está vacío. <a href="{% url 'tienda:catalogo' %}">Ver el catálogo</a>.</p>
+    <div class="pos-card">
+      <div class="empty-state">
+        <div class="empty-icon"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i></div>
+        <h3>Tu carrito está vacío</h3>
+        <p>Agrega productos o servicios desde el catálogo para iniciar una venta.</p>
+        <a href="{% url 'tienda:catalogo' %}" class="btn btn-primary btn-icon">
+          <i class="fa-solid fa-tags" aria-hidden="true"></i><span>Ir al catálogo</span>
+        </a>
+      </div>
+    </div>
   {% endif %}
 {% endblock %}
