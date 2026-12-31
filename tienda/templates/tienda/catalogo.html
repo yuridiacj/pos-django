@@ -1,0 +1,68 @@
+{% extends "tienda/base.html" %}
+{% block titulo %}Catálogo{% endblock %}
+{% block contenido %}
+  <h1 class="mb-3">Catálogo</h1>
+
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+      <input type="search" name="q" value="{{ busqueda }}" class="form-control" placeholder="Buscar concepto">
+    </div>
+    <div class="col-md-3">
+      <select name="categoria" class="form-select">
+        <option value="">Todas las categorías</option>
+        {% for categoria in categorias %}
+          <option value="{{ categoria.id }}" {% if categoria_id == categoria.id|stringformat:"s" %}selected{% endif %}>
+            {{ categoria.nombre }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="tipo" class="form-select">
+        <option value="">Productos y servicios</option>
+        <option value="producto" {% if tipo == "producto" %}selected{% endif %}>Productos</option>
+        <option value="servicio" {% if tipo == "servicio" %}selected{% endif %}>Servicios</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-outline-primary w-100">Filtrar</button>
+    </div>
+  </form>
+
+  <div class="row row-cols-1 row-cols-md-3 g-3">
+    {% for concepto in conceptos %}
+      <div class="col">
+        <div class="card h-100">
+          <div class="card-body">
+            <span class="badge {% if concepto.es_producto %}bg-primary{% else %}bg-success{% endif %}">
+              {{ concepto.get_tipo_display }}
+            </span>
+            <h5 class="card-title mt-2">{{ concepto.nombre }}</h5>
+            <p class="card-text text-muted">{{ concepto.categoria.nombre }}</p>
+            <p class="card-text">
+              <strong>${{ concepto.precio }}</strong> / {{ concepto.unidad_medida.nombre }}
+              <small class="text-muted">({{ concepto.unidad_medida.clave }})</small>
+            </p>
+            {% if concepto.es_producto %}
+              <p class="card-text">Existencia: {{ concepto.stock }}</p>
+            {% endif %}
+
+            <form method="post" action="{% url 'tienda:agregar_al_carrito' concepto.id %}" class="d-flex gap-2">
+              {% csrf_token %}
+              <input type="number" name="cantidad" value="1" min="1"
+                     {% if concepto.es_producto %}max="{{ concepto.stock }}"{% endif %}
+                     class="form-control" style="max-width: 90px">
+              <button type="submit" class="btn btn-primary"
+                      {% if concepto.es_producto and concepto.stock == 0 %}disabled{% endif %}>
+                Agregar
+              </button>
+            </form>
+            
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p>No hay conceptos que coincidan con el filtro.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

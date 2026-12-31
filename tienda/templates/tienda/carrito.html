@@ -1,0 +1,56 @@
+{% extends "tienda/base.html" %}
+{% block titulo %}Carrito{% endblock %}
+{% block contenido %}
+  <h1 class="mb-3">Carrito</h1>
+
+  {% if partidas %}
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Concepto</th>
+          <th>Precio</th>
+          <th>Cantidad</th>
+          <th class="text-end">Importe</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for partida in partidas %}
+          <tr>
+            <td>
+              {{ partida.concepto.nombre }}
+              <small class="text-muted d-block">
+                {{ partida.concepto.get_tipo_display }} · {{ partida.concepto.unidad_medida.nombre }}
+              </small>
+            </td>
+            <td>${{ partida.concepto.precio }}</td>
+            <td>
+              <form method="post" action="{% url 'tienda:actualizar_carrito' partida.concepto.id %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="number" name="cantidad" value="{{ partida.cantidad }}" min="0"
+                       {% if partida.concepto.es_producto %}max="{{ partida.concepto.stock }}"{% endif %}
+                       class="form-control" style="max-width: 90px">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Actualizar</button>
+              </form>
+            </td>
+            <td class="text-end">${{ partida.importe }}</td>
+            <td class="text-end">
+              <form method="post" action="{% url 'tienda:quitar_del_carrito' partida.concepto.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Quitar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">${{ subtotal }}</td><td></td></tr>
+        <tr><td colspan="3" class="text-end">IVA 16%</td><td class="text-end">${{ iva }}</td><td></td></tr>
+        <tr><th colspan="3" class="text-end">Total</th><th class="text-end">${{ total }}</th><th></th></tr>
+      </tfoot>
+    </table>
+    <p class="text-muted">Confirmar la compra y generar el ticket llega en la siguiente sesión.</p>
+  {% else %}
+    <p>Tu carrito está vacío. <a href="{% url 'tienda:catalogo' %}">Ver el catálogo</a>.</p>
+  {% endif %}
+{% endblock %}

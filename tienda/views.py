@@ -2,9 +2,13 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
-from django.shortcuts import redirect, render
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
+from . import carrito as carrito_lib
 from .forms import RegistroClienteForm
+from .models import Categoria, Concepto
 
 
 def inicio(request):
@@ -31,3 +35,78 @@ def registro(request):
 @login_required
 def mi_cuenta(request):
     return render(request, "tienda/mi_cuenta.html")
+
+
+def catalogo(request):
+    conceptos = Concepto.objects.filter(activo=True).select_related(
+        "categoria", "unidad_medida"
+    )
+    busqueda = request.GET.get("q", "").strip()
+    categoria_id = request.GET.get("categoria", "")
+    tipo = request.GET.get("tipo", "")
+    if busqueda:
+        conceptos = conceptos.filter(
+            Q(nombre__icontains=busqueda) | Q(descripcion__icontains=busqueda)
+        )
+    if categoria_id:
+        conceptos = conceptos.filter(categoria_id=categoria_id)
+    if tipo in (Concepto.Tipo.PRODUCTO, Concepto.Tipo.SERVICIO):
+        conceptos = conceptos.filter(tipo=tipo)
+    contexto = {
+        "conceptos": conceptos,
+        "categorias": Categoria.objects.filter(activa=True),
+        "busqueda": busqueda,
+        "categoria_id": categoria_id,
+        "tipo": tipo,
+    }
+    return render(request, "tienda/catalogo.html", contexto)
+
+
+def ver_carrito(request):
+    partidas, subtotal, iva, total = carrito_lib.partidas_y_totales(request)
+    contexto = {
+        "partidas": partidas,
+        "subtotal": subtotal,
+        "iva": iva,
+        "total": total,
+    }
+    return render(request, "tienda/carrito.html", contexto)
+
+
+@require_POST
+def agregar_al_carrito(request, concepto_id):
+    concepto = get_object_or_404(Concepto, id=concepto_id, activo=True)
+    try:
+        cantidad = int(request.POST.get("cantidad", 1))
+    except ValueError:
+        cantidad = 1
+    cantidad = max(cantidad, 1)
+    ok, mensaje = carrito_lib.agregar(request, concepto, cantidad)
+    if ok:
+        messages.success(request, mensaje)
+    else:
+        messages.error(request, mensaje)
+    return redirect("tienda:catalogo")
+
+
+@require_POST
+def actualizar_carrito(request, concepto_id):
+    concepto = get_object_or_404(Concepto, id=concepto_id)
+    try:
+        cantidad = int(request.POST.get("cantidad", 0))
+    except ValueError:
+        cantidad = 0
+    ok, mensaje = carrito_lib.actualizar(request, concepto, cantidad)
+    if ok:
+        messages.success(request, mensaje)
+    else:
+        messages.error(request, mensaje)
+    return redirect("tienda:carrito")
+
+
+@require_POST
+def quitar_del_carrito(request, concepto_id):
+    concepto = get_object_or_404(Concepto, id=concepto_id)
+    carrito_lib.quitar(request, concepto)
+    messages.success(request, f"{concepto.nombre} se quitó del carrito.")
+    return redirect("tienda:carrito")

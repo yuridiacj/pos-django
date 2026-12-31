@@ -19,4 +19,9 @@ urlpatterns = [
         name="salir",
     ),
     path("mi-cuenta/", views.mi_cuenta, name="mi_cuenta"),
+    path("catalogo/", views.catalogo, name="catalogo"),
+    path("carrito/", views.ver_carrito, name="carrito"),
+    path("carrito/agregar/<int:concepto_id>/", views.agregar_al_carrito, name="agregar_al_carrito"),
+    path("carrito/actualizar/<int:concepto_id>/", views.actualizar_carrito, name="actualizar_carrito"),
+    path("carrito/quitar/<int:concepto_id>/", views.quitar_del_carrito, name="quitar_del_carrito"),
 ]
