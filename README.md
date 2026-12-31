@@ -79,6 +79,5 @@ tienda/
     cargar_datos_demo.py  Unidades SAT, categorías y conceptos demo
 
 Autor
-Dulce Yuridia Cárdenas Jaramillo — Desarrolladora Backend Python.
-[LinkedIn](https://www.linkedin.com/in/yuridiacj) · [GitHub](https://github.com/yuridiacj)
-Alcance: Es un proyecto de portafolio: no procesa pagos reales ni timbra CFDI. 
+Dulce Cárdenas — Desarrolladora Backend Python.
+Alcance: Es un proyecto de portafolio: no procesa pagos reales ni timbra CFDI
