@@ -77,8 +77,7 @@ class Concepto(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=(
-                    models.Q(tipo="producto")
-                    | models.Q(tipo="servicio", stock=0)
+                    models.Q(tipo="producto") | models.Q(tipo="servicio", stock=0)
                 ),
                 name="servicio_sin_stock",
             ),
@@ -94,6 +93,7 @@ class Concepto(models.Model):
 
     def __str__(self):
         return self.nombre
+
 
 class Venta(models.Model):
     class Estado(models.TextChoices):
